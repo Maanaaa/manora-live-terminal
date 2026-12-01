@@ -37,6 +37,9 @@ async function flush() {
   if (flushing) return;
   flushing = true;
   try {
+    // Les appareils d'abord : l'API ignore les événements d'un appareil qu'elle ne connaît pas encore.
+    await syncDevices();
+    if (pendingSync) return;
     while (queue.size) {
       const batch = queue.peek(100);
       try {
