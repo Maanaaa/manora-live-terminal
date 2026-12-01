@@ -16,7 +16,7 @@ Capteurs Zigbee ─▶ Zigbee2MQTT ─▶ Mosquitto (127.0.0.1) ─▶ passerell
 - **Battement de cœur** toutes les 30 s : l'API sait si le Pi est en ligne.
 - **Commandes** reçues par WebSocket : allumer / éteindre la prise, ouvrir l'appairage.
 
-Détails dans [docs/adr](docs/adr/README.md).
+Détails dans [docs/adr](docs/adr/README.md). Comportement attendu et procédure de test en cas de panne : [docs/scenarios-de-panne.md](docs/scenarios-de-panne.md).
 
 ## Installation sur le Pi (moins de 15 min)
 
@@ -39,3 +39,7 @@ npm install
 npm test          # normalisation et file locale, sur les vrais appareils du Pi
 npm run lint && npm run typecheck
 ```
+
+## Usage de l'IA
+
+Claude Code (Anthropic) a servi d'assistant de développement et de rédaction sur ce dépôt. Les décisions, les choix techniques et la validation du code et des documents sont ceux de l'auteur. Aucun secret (clé d'API, mot de passe, jeton) n'a été communiqué à l'outil.
