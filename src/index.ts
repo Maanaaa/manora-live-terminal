@@ -5,6 +5,7 @@ import mqtt from 'mqtt';
 import { ApiError, TerminalApi } from './api.ts';
 import { loadConfig } from './config.ts';
 import { devicesFromBridge } from './devices.ts';
+import { FallbackLight } from './fallback.ts';
 import { momentaryReset, toTerminalEvent, toZ2mSet } from './normalize.ts';
 import { EventQueue } from './queue.ts';
 import type { KnownDevice, TerminalDevice, Value } from './types.ts';
@@ -13,6 +14,7 @@ const config = loadConfig();
 const api = new TerminalApi(config.apiUrl, config.terminalKey);
 const queue = new EventQueue(config.queueFile);
 const log = (...args: unknown[]) => console.log('[passerelle]', ...args);
+const fallback = new FallbackLight(config.fallbackAfterMs);
 
 const byName = new Map<string, KnownDevice>();
 const byIeee = new Map<string, KnownDevice>();
@@ -66,10 +68,23 @@ async function heartbeat() {
     await api.heartbeat();
   } catch (err) {
     log('battement de cœur en échec :', (err as Error).message);
+    if (fallback.failed() === 'activate') lightOnLocally();
     return;
   }
+  if (fallback.ok() === 'restore') log('API de retour : fin du mode dégradé, les règles du serveur reprennent la main');
   await syncDevices();
   await flush();
+}
+
+// ---------- Mode dégradé : lumière allumée en local ----------
+
+function lightOnLocally() {
+  const target = config.fallbackLight;
+  if (!target) return log('API injoignable : pas de lumière de secours configurée (FALLBACK_LIGHT)');
+  const device = byIeee.get(target.toLowerCase()) ?? byName.get(target);
+  if (!device) return log('API injoignable : lumière de secours introuvable', target);
+  client.publish(`${base}/${device.friendlyName}/set`, JSON.stringify(toZ2mSet(device, 'state', true)));
+  log(`API injoignable depuis ${config.fallbackAfterMs / 1000} s : mode dégradé, ${device.friendlyName} allumée en local`);
 }
 
 // ---------- MQTT : Zigbee2MQTT ----------

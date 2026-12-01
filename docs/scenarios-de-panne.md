@@ -41,6 +41,7 @@ Limites constatées dans le code :
 - Au retour du réseau, le prochain battement réussit, l'API remet le terminal en ligne, puis la passerelle resynchronise les appareils en attente et vide la file par lots de 100, dans l'ordre.
 - L'API enregistre tous les événements dans l'historique avec leur date d'origine. Ceux de plus de 2 min ne déclenchent aucune règle (pas de photo ni de notification en retard). Les événements des deux dernières minutes déclenchent les règles normalement.
 - Si la coupure dépasse 10 000 événements, les plus anciens sont abandonnés.
+- **Mode dégradé** : si l'API ne répond plus depuis `FALLBACK_AFTER_MS` (60 s par défaut), la passerelle allume elle-même la prise `FALLBACK_LIGHT` par MQTT, en local. La borne garde sa lumière sans les règles du serveur. Au retour de l'API, les règles reprennent la main (par exemple « éteindre après 1 minute »).
 
 **Pour tester**
 
@@ -54,6 +55,7 @@ Limites constatées dans le code :
 
 | Vérification | Résultat |
 | --- | --- |
+| Mode dégradé : bascule une seule fois après le délai, retour avec l'API | Test automatique : `tests/fallback.test.ts` |
 | Persistance et relecture de la file sur disque | Test automatique : `tests/normalize.test.ts` (« file locale : persistée sur disque et relue au redémarrage, bornée ») |
 | Renvoi par lots, terminal hors ligne puis en ligne, règles non déclenchées pour les vieux événements | à vérifier sur le Pi |
 
