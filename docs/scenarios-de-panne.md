@@ -46,7 +46,7 @@ Limites constatées dans le code :
 
 1. Vérifier que le terminal est « en ligne » dans le back-office.
 2. Sur le Pi, couper la sortie vers Internet (couper le hotspot, ou `sudo ip link set wlan0 down` / débrancher le partage).
-3. Déclencher 3 à 5 événements (ouvrir/fermer le détecteur, appuyer sur la télécommande) et lire `docker logs -f manora-live-passerelle`.
+3. Déclencher 3 à 5 événements (appuyer sur le bouton, allumer/éteindre la prise) et lire `docker logs -f manora-live-passerelle`.
 4. Compter la file : `docker exec manora-live-passerelle sh -c 'cat /data/queue.json | wc -c'` (le fichier grossit) ou lire le message « en file ».
 5. Attendre plus de 90 s : le terminal doit passer hors ligne dans le back-office.
 6. Rétablir le réseau. Observer : « appareils synchronisés », file qui se vide, terminal en ligne, événements visibles dans l'historique de l'appareil avec leurs heures d'origine.
@@ -118,7 +118,7 @@ Point d'attention relevé dans le code : l'API ignore (sans erreur) les événem
 
 **Pour tester**
 
-1. Ouvrir le détecteur et retirer la pile (ou éloigner le capteur / l'enfermer dans une boîte métallique).
+1. Retirer la pile du bouton (ou l'éloigner / l'enfermer dans une boîte métallique).
 2. Vérifier dans le back-office que la fiche reste « en ligne » (comportement attendu pendant 2 h).
 3. Pour ne pas attendre 2 h : lancer l'API en local avec une horloge avancée, ou temporairement réduire `DEVICE_TIMEOUT_MS` dans un essai local. Ne pas modifier la production.
 4. Remettre la pile et vérifier le retour en ligne.
@@ -140,7 +140,7 @@ Point d'attention relevé dans le code : l'API ignore (sans erreur) les événem
 **Pour tester**
 
 1. `sudo systemctl stop mosquitto`, observer `docker logs -f manora-live-passerelle` (tentatives toutes les 5 s), puis `sudo systemctl start mosquitto` : « connecté à MQTT » doit réapparaître seul.
-2. `sudo systemctl stop zigbee2mqtt`, ouvrir/fermer le détecteur : aucun événement. `sudo systemctl start zigbee2mqtt` : les mesures reprennent.
+2. `sudo systemctl stop zigbee2mqtt`, appuyer sur le bouton : aucun événement. `sudo systemctl start zigbee2mqtt` : les mesures reprennent.
 3. Vérifier la reprise automatique : `sudo systemctl kill -s KILL zigbee2mqtt`, puis `systemctl status zigbee2mqtt` après quelques secondes.
 
 | Vérification | Résultat |
