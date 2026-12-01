@@ -8,6 +8,9 @@ export interface Config {
   baseTopic: string;
   queueFile: string;
   heartbeatMs: number;
+  /** Prise à allumer en local si l'API ne répond plus (adresse IEEE ou nom Zigbee2MQTT). */
+  fallbackLight?: string;
+  fallbackAfterMs: number;
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
@@ -26,5 +29,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     baseTopic: env.Z2M_BASE_TOPIC?.trim() || 'zigbee2mqtt',
     queueFile: env.QUEUE_FILE?.trim() || './data/queue.json',
     heartbeatMs: Number(env.HEARTBEAT_MS) || 30_000,
+    fallbackLight: env.FALLBACK_LIGHT?.trim() || undefined,
+    fallbackAfterMs: Number(env.FALLBACK_AFTER_MS) || 60_000,
   };
 }
