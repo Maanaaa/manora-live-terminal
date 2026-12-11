@@ -50,6 +50,7 @@ export function initSentry(): void {
     dsn,
     environment,
     enabled,
+    integrations: [Sentry.consoleLoggingIntegration({ levels: ['warn', 'error'] })],
     traceLifecycle: 'static',
     tracesSampleRate: 0.1,
     dataCollection: {
