@@ -10,6 +10,8 @@ services:
     env_file: .env
     environment:
       - QUEUE_FILE=/data/queue.json
+      - SENTRY_DSN=${SENTRY_DSN:-}
+      - SENTRY_ENVIRONMENT=${SENTRY_ENVIRONMENT:-}
     volumes:
       - passerelle-data:/data
     logging:

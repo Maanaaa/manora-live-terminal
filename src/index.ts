@@ -1,5 +1,8 @@
 // Passerelle Manora Live : Zigbee2MQTT (MQTT local) ⇄ API (HTTPS + WebSocket).
 
+import './instrument.ts';
+
+import * as Sentry from '@sentry/node';
 import mqtt from 'mqtt';
 
 import { ApiError, TerminalApi } from './api.ts';
@@ -99,9 +102,17 @@ const client = mqtt.connect(config.mqttUrl, {
 
 client.on('connect', () => {
   log('connecté à MQTT');
-  client.subscribe([`${base}/bridge/devices`, `${base}/+`]);
+  client.subscribe([`${base}/bridge/devices`, `${base}/+`], (err) => {
+    if (err) {
+      log('MQTT subscribe :', err.message);
+      Sentry.captureException(err, { tags: { component: 'mqtt' } });
+    }
+  });
 });
-client.on('error', (err) => log('MQTT :', err.message));
+client.on('error', (err) => {
+  log('MQTT :', err.message);
+  Sentry.captureException(err, { tags: { component: 'mqtt' } });
+});
 
 client.on('message', (topic, raw) => {
   let payload: unknown;
@@ -191,6 +202,6 @@ const timer = setInterval(() => void heartbeat(), config.heartbeatMs);
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.on(signal, () => {
     clearInterval(timer);
-    client.end(false, {}, () => process.exit(0));
+    void Sentry.close(2000).finally(() => client.end(false, {}, () => process.exit(0)));
   });
 }
